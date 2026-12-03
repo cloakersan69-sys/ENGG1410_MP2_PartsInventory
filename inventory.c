@@ -117,7 +117,10 @@ int save_inventory(const char *filename, const Inventory *inv) {
 /* Print one part on a single line. p must not be NULL. */
 void print_part(const Part *p) {
 
-    fprintf(stdout, "%s %s %d $%.2lf\n", p->part_no, p->name, p->qty, p->unit_cost);
+    if(fprintf(stdout, "%s %s %d $%.2lf\n", p->part_no, p->name, p->qty, p->unit_cost) < 0){
+        fprintf(stdout,"No parts in the inventory.\n");
+        
+    }
 
 }
 
@@ -125,12 +128,12 @@ void print_part(const Part *p) {
 void print_inventory(const Inventory *inv) {
 
     if (inv->count == 0) {
-        fprintf("No parts in inventory.\n");
+        fprintf(stdout,"No parts in inventory.\n");
         return;
     }
 
     for (int i = 0; i < inv->count; i++) {
-        print_part(inv->parts[i]);
+        print_part(&inv->parts[i]);
     }
 }
 
