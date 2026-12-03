@@ -117,10 +117,10 @@ int save_inventory(const char *filename, const Inventory *inv) {
 /* Print one part on a single line. p must not be NULL. */
 void print_part(const Part *p) {
 
-    if(fprintf(stdout, "%s %s %d $%.2lf\n", p->part_no, p->name, p->qty, p->unit_cost) < 0){
-        fprintf(stdout,"No parts in the inventory.\n");
-        
-    }
+    fprintf(stdout, "%-10s %-30s %6s %5d @ $ %5.2lf\n", p->part_no, p->name, "qty", p->qty, p->unit_cost);
+
+    //no extra print statments needed for this function its all handed in the main file bruhhhh I got to stop doing that
+    
 
 }
 
@@ -128,10 +128,10 @@ void print_part(const Part *p) {
 void print_inventory(const Inventory *inv) {
 
     if (inv->count == 0) {
-        fprintf(stdout,"No parts in inventory.\n");
         return;
     }
 
+    fprintf(stdout,"\n");
     for (int i = 0; i < inv->count; i++) {
         print_part(&inv->parts[i]);
     }
