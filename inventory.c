@@ -122,15 +122,67 @@ void print_inventory(const Inventory *inv);
 
 /* Return a pointer to the part whose part_no matches, or NULL if none does.
    The pointer points into inv->parts, so a change through it changes the array. */
-Part *find_part(Inventory *inv, const char *part_no);
+Part *find_part(Inventory *inv, const char *part_no)
+{
+    /* Loop to count, not capacity: only the first count slots hold parts. */
+    for (int i = 0; i < inv->count; i++)
+    {
+        /* strcmp, not ==: == would compare addresses, not the text.
+           It is case-sensitive, so r-220 does not match R-220. */
+        if (strcmp(inv->parts[i].part_no, part_no) == 0)
+        {
+            /* Return the address of the element, not a copy, so restock
+               changes the real array. */
+            return &inv->parts[i];
+        }
+    }
+    /* No part matched. */
+    return NULL;
+}
 
 /* Add amount to the part's quantity. Returns 1 on success, or 0 and leaves
-   the part unchanged if amount is not positive. p must not be NULL. */
-int restock_part(Part *p, int amount);
-
+   the part unchanged if amount is not positive. */
+int restock_part(Part *p, int amount)
+{
+    /*reject bad values to leave p untouched by a negative amount, return 0 to exit out of restock_parts*/
+    if (amount <= 0) 
+    {
+        return 0;
+    }
+     /* p points into inv->parts,so this changes the real array,not a copy. */
+    p->qty += amount;
+    return 1;
+}
 /* Print every part whose quantity is below limit.
    Returns the number of parts printed. */
-int print_low_stock(const Inventory *inv, int limit);
+int print_low_stock(const Inventory *inv, int limit)
+{
+    int printed = 0; // return of how many are low on stock
 
-/* Return the total value of the inventory: the sum of qty * unit_cost. */
-double inventory_value(const Inventory *inv);
+ /* Loop to count, not capacity: only the first count slots hold parts. */
+    for (int i = 0; i < inv->count; i++)
+    {
+        if (inv->parts[i].qty < limit)
+        {
+            /* Pass the address of the element; print_part takes a pointer. */
+            print_part(&inv->parts[i]);
+            printed++;
+        }
+    }
+    return printed;
+}
+/* Return the total value of the inventory: the sum of qty * unit_cost.
+   An empty inventory gives 0.0 because the loop never runs, so main needs
+   no special case to print 0.00. */
+double inventory_value(const Inventory *inv)
+{
+    double total = 0.0;
+
+    /* Loop to count, not capacity: only the first count slots hold parts. */
+    for (int i = 0; i < inv->count; i++)
+    {
+        /* += accumulates; to return it to the total */
+        total += inv->parts[i].qty * inv->parts[i].unit_cost;
+    }
+    return total;
+}
