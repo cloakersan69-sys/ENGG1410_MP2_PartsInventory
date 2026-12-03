@@ -40,9 +40,9 @@ int load_inventory(const char *filename, Inventory *inv) {
     while (fgets(line, sizeof line, fp) != NULL) {
         line_no++;
         Part ps; /* Parse the files contents using sscanf, part_no & name
-        are one less than there assinged max length to allow for \0 in there strings. */
+        are one less than there assinged max length to allow for \0 in there strings. We also accomplish this using a scanset */
         int parse = sscanf(line, "%15[^,],%31[^,],%d,%lf", ps.part_no, ps.name, &ps.qty, &ps.unit_cost);
-        if (parse != 4) {
+        if (parse != 4 || ps.qty < 0 || ps.unit_cost < 0) {
             fprintf(stderr, "Line %d Skipped\n", line_no);
             continue;
         }
@@ -74,15 +74,36 @@ int load_inventory(const char *filename, Inventory *inv) {
 }
 
 
-
 /* Free the parts array and set parts to NULL and count and capacity to 0.
    Safe to call on an inventory that holds no memory. */
-void free_inventory(Inventory *inv);
+void free_inventory(Inventory *inv) {
+
+   free(inv->parts);
+   inv->parts = NULL;
+   inv->count = 0;
+   inv->capacity = 0;
+   // This just does what we did in load inventory, free and reset so any second call can happen
+
+}
 
 /* Write every part to the file, one per line, in the same format
    load_inventory reads. Returns 1 on success, 0 if the file cannot be
    opened for writing. */
-int save_inventory(const char *filename, const Inventory *inv);
+int save_inventory(const char *filename, const Inventory *inv) {
+
+    FILE *fp = fopen(filename, "w");
+    if (fp == NULL) {
+        fprintf(stderr, "Fail: file could not be written too.\n");
+        return 0;
+
+    }
+
+    for (int i = 0; i < inv->count - 1; i++) {
+        
+    }
+
+
+}
 
 /* Print one part on a single line. p must not be NULL. */
 void print_part(const Part *p);
