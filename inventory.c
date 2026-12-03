@@ -17,10 +17,9 @@ int load_inventory(const char *filename, Inventory *inv) {
     inv->count = 0;
     inv->capacity = 0;
     
-    // Open the file to read to it, fails if the file doesn't exist
+    // Open the file to read to it, fails if the file doesn't exist, remove the fprintf functions only for main.
     FILE *fp = fopen(filename, "r");
     if (fp == NULL) {
-        fprintf(stderr, "Fail: file could not load.\n");
         return 0;
     }
 
@@ -93,14 +92,24 @@ int save_inventory(const char *filename, const Inventory *inv) {
 
     FILE *fp = fopen(filename, "w");
     if (fp == NULL) {
-        fprintf(stderr, "Fail: file could not be written too.\n");
         return 0;
 
     }
 
-    for (int i = 0; i < inv->count - 1; i++) {
-        
+    for (int i = 0; i < inv->count; i++) {
+        const Part *ps = &inv->parts[i];
+        int write =fprintf(fp, "%s %s %d %.2lf\n", ps->part_no, ps->name, ps->qty, ps->unit_cost);
+        if (write < 0) {
+            fclose(fp);
+            return 0;
+        }
+
     }
+
+    if(fclose(fp) != 0) {
+        return 0;
+    }
+    return 1;
 
 
 }
