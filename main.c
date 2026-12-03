@@ -3,8 +3,8 @@
 #include <string.h>
 #include "inventory.h"
 
-// William Bailey 1387068
-// Eric Viloria De Brito 1414308
+/* William Bailey 1387068 */
+/* Eric Viloria De Brito 1414308 */
 
 int main(int argc, char *argv[])
 {
@@ -18,7 +18,6 @@ int main(int argc, char *argv[])
     long v;
 
     /* ---- STEP 1: validate the command line BEFORE loading ---- */
-    /* too few arguments: must come before any use of argv[1] */
     if (argc < 2) {
         fprintf(stderr, "usage: %s FILE [COMMAND [ARGS]]\n", argv[0]);
         return 1;
@@ -29,7 +28,7 @@ int main(int argc, char *argv[])
         cmd = argv[2];
     }
 
-    /* unknown command -> stderr, return 1 */
+    /* unknown command */
     if (strcmp(cmd, "list") != 0 && strcmp(cmd, "find") != 0 &&
         strcmp(cmd, "lowstock") != 0 && strcmp(cmd, "value") != 0 &&
         strcmp(cmd, "restock") != 0) {
@@ -37,27 +36,27 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* right number of arguments for the command */
-    if ((strcmp(cmd, "list") == 0 && (argc == 2 || argc == 3)) ||
-        (strcmp(cmd, "value") == 0 && argc == 2) ||
-        ((strcmp(cmd, "find") == 0 || strcmp(cmd, "lowstock") == 0) && argc == 3) ||
-        (strcmp(cmd, "restock") == 0 && argc == 4)) {
+    /* wrong number of arguments: "is this command" AND "wrong count" */
+    if ((strcmp(cmd, "list") == 0 && argc != 2 && argc != 3) ||
+        (strcmp(cmd, "value") == 0 && argc != 3) ||
+        ((strcmp(cmd, "find") == 0 || strcmp(cmd, "lowstock") == 0) && argc != 4) ||
+        (strcmp(cmd, "restock") == 0 && argc != 5)) {
         fprintf(stderr, "error: wrong number of arguments\n");
         return 1;
     }
 
     /* numeric arguments */
     if (strcmp(cmd, "restock") == 0) {
-        v = strtol(argv[3], &end, 10);
-        if (end == argv[3] || *end != '\0') {
-            fprintf(stderr, "error: '%s' is not a valid quantity\n", argv[3]);
+        v = strtol(argv[4], &end, 10);
+        if (end == argv[4] || *end != '\0') {
+            fprintf(stderr, "error: '%s' is not a valid quantity\n", argv[4]);
             return 1;
         }
         qty = (int)v;
     }
     else if (strcmp(cmd, "lowstock") == 0) {
         v = strtol(argv[3], &end, 10);
-        if (end == argv[3] || *end != '\0' || v <= 0) {
+        if (end == argv[3] || *end != '\0' || v < 0) {
             fprintf(stderr, "error: '%s' is not a valid limit\n", argv[3]);
             return 1;
         }
@@ -65,33 +64,73 @@ int main(int argc, char *argv[])
     }
 
     /* ---- STEP 2: load ---- */
-    /* TODO: int result = load_inventory(filename, &inv);
-             0 -> "error: cannot open ..." on stderr, return 1
-             -1 -> out of memory message on stderr, return 1 */
+    int result = load_inventory(filename, &inv);
 
-    /* ---- STEP 3: run the command ---- */
+    if (result == 0) {
+        fprintf(stderr, "error: cannot open %s\n", filename);
+        return 1;
+    }
+    if (result == -1) {
+        fprintf(stderr, "error: out of memory\n");
+        return 1;
+    }
+
+    /* ---- STEP 3: run the commands ---- */
     if (strcmp(cmd, "list") == 0)
     {
-        /* TODO: if inv.count == 0 print a message, else print_inventory */
+        if (inv.count == 0) {
+            printf("no parts found\n");
+        }
+        else {
+            print_inventory(&inv);
+        }
     }
     else if (strcmp(cmd, "find") == 0)
     {
-        /* TODO: Part *p = find_part(...); NULL -> message, else print_part */
+        Part *p = find_part(&inv, argv[3]);
+        if (p == NULL) {
+            printf("No part %s.\n", argv[3]);
+        }
+        else {
+            print_part(p);
+        }
     }
     else if (strcmp(cmd, "lowstock") == 0)
     {
-        /* TODO: n = print_low_stock(...); n == 0 -> "none" message */
+        int n = print_low_stock(&inv, limit);
+        if (n == 0) {
+            printf("no parts below limit\n");
+        }
     }
     else if (strcmp(cmd, "value") == 0)
     {
-        /* TODO: printf count and total with %.2f */
+        printf("%d parts, total value $%.2f\n", inv.count, inventory_value(&inv));
     }
     else if (strcmp(cmd, "restock") == 0)
     {
-        /* TODO: find_part; NULL -> error to stderr, status = 1
-                 else: save old qty, restock_part (0 -> error, status = 1),
-                 save_inventory (0 -> error, status = 1),
-                 print "Restocked X: old -> new. Saved FILE." */
+        Part *p = find_part(&inv, argv[3]);
+
+        if (p == NULL) {
+            fprintf(stderr, "error: no part %s\n", argv[3]);
+            status = 1;
+        }
+        else {
+            int oldQty = p->qty; // save old qty to display at the end, as the p->qty sets a new value
+            if (restock_part(p, qty) == 0)
+            {
+                fprintf(stderr, "error: restock amount must be positive\n");
+                status = 1;
+            }
+            else if (save_inventory(filename, &inv) == 0)
+            {
+                fprintf(stderr, "error: could not save %s\n", filename);
+                status = 1;
+            }
+            else
+            {
+                printf("Restocked %s: %d -> %d. Saved %s.\n", p->part_no, oldQty, p->qty, filename);
+            }
+        }
     }
 
     /* ---- STEP 4: always free, one return at the bottom ---- */
