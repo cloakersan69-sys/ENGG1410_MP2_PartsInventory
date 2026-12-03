@@ -3,7 +3,6 @@
 #include <string.h>
 #include "inventory.h"
 
-/* William Bailey 1387068 */
 /* Eric Viloria De Brito 1414308 */
 
 int main(int argc, char *argv[])

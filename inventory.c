@@ -138,6 +138,7 @@ void print_inventory(const Inventory *inv) {
     }
 }
 
+// Eric Viloria Brito 1414308
 /* Return a pointer to the part whose part_no matches, or NULL if none does.
    The pointer points into inv->parts, so a change through it changes the array. */
 Part *find_part(Inventory *inv, const char *part_no)
