@@ -95,10 +95,11 @@ int save_inventory(const char *filename, const Inventory *inv) {
         return 0;
 
     }
-
+    
+    //Ensure that there are commas when doing a formatted print to a csv file else its prevents the code from rereading the file. 
     for (int i = 0; i < inv->count; i++) {
         const Part *ps = &inv->parts[i];
-        int write =fprintf(fp, "%s %s %d %.2lf\n", ps->part_no, ps->name, ps->qty, ps->unit_cost);
+        int write =fprintf(fp, "%s,%s,%d,%.2lf\n", ps->part_no, ps->name, ps->qty, ps->unit_cost);
         if (write < 0) {
             fclose(fp);
             return 0;
